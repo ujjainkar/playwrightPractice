@@ -12,6 +12,12 @@ namespace PracticePlaywrightC
             playwright = await Playwright.CreateAsync();
         }
 
+        [TearDown]
+        public void TearDown()
+        {
+            playwright?.Dispose();   
+        }
+
         [Test]
         public async Task TestMenu()
         {
@@ -83,14 +89,9 @@ namespace PracticePlaywrightC
 
             //Click Save Preferences
             await iframeElement.GetByTestId("iframe-save-btn").ClickAsync();
-            await page.WaitForTimeoutAsync(3000);
 
             // Verify saved preferences message
-            if(await page.GetByTestId("result-s02").IsVisibleAsync())
-            {
-                var txt = await page.GetByTestId("result-s02").TextContentAsync();
-                Assert.That(txt, Does.Contain("Saved: csharp | agreed"));
-            }
+            await Assertions.Expect(page.GetByTestId("result-s02")).ToContainTextAsync("Saved: csharp | agreed");
         }
 
         [Test]
